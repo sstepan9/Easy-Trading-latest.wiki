@@ -1,0 +1,5 @@
+[![GitHub](https://img.shields.io/badge/GitHub-Source-f7a1c4?style=for-the-badge&logo=github)](https://github.com/sstepan9/Easy-Trading-All-Versions)
+[![Issues](https://img.shields.io/badge/Report%20Bug-Issues-f7a1c4?style=for-the-badge&logo=github)](https://github.com/sstepan9/Easy-Trading-All-Versions/issues)
+[![Discord](https://img.shields.io/badge/Discord-Join-f7a1c4?style=for-the-badge&logo=discord)](https://discord.com/invite/HJYzpXHZGd)
+[![Donate](https://img.shields.io/badge/Support-DonationAlerts-f7a1c4?style=for-the-badge&logo=heart)](https://www.donationalerts.com/r/stelom)
+[![License](https://img.shields.io/badge/License-MIT-f7a1c4?style=for-the-badge&logo=open-source-initiative)](https://github.com/sstepan9/Easy-Trading-All-Versions/blob/Paper-1.21.x-1.0/LICENSE)
