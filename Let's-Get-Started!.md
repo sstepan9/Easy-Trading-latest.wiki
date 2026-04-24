@@ -1,6 +1,6 @@
-> **Before using the plugin:** Make sure you have **Menu Blur disabled** in your game video settings (NeoForge/Fabric clients only). The market GUI is a standard chest inventory and may look distorted with blur enabled.
+> **Before using the plugin:** Make sure you have **Menu Blur disabled** in your game video settings (NeoForge/Fabric clients only).
  
-EasyTrading is a lightweight economy plugin for Paper servers. It introduces a virtual currency, a player-to-player marketplace, a server-side bank with dynamic pricing, direct money transfers, and a full GUI-based item trade system.
+EasyTrading is a lightweight economy plugin for Paper, Bukkit, Spigot, Folia servers. It introduces a virtual currency, a player-to-player marketplace, a server-side bank with dynamic pricing, direct money transfers, and a full GUI-based item trade system.
  
 ---
  
