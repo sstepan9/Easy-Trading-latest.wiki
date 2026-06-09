@@ -1,4 +1,5 @@
 # EasyTrading Wiki
+`Если вы ищите вики на русском языке прокрутите ниже`
 **Valid for version `06` and verified against build `06.26.01`**
 
 ## Navigation
