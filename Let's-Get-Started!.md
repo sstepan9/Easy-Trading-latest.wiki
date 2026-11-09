@@ -1,290 +1,196 @@
 # EasyTrading Wiki
-`Если вы ищите вики на русском языке прокрутите ниже`
-**Valid for version `06` and verified against build `06.26.01`**
 
-## Navigation
-- [Version Scope](#version-scope)
-- [What EasyTrading Includes](#what-easytrading-includes)
-- [Important Notes About This Build](#important-notes-about-this-build)
-- [Quick Start for Server Admins](#quick-start-for-server-admins)
+**Valid for EasyTrading `1.21.x-11.26.02`.**
+
+## Contents
+
+- [Overview](#overview)
+- [Installation](#installation)
 - [Player Guide](#player-guide)
-- [Market: Selling Mode](#market-selling-mode)
-- [Market: Purchasing Mode](#market-purchasing-mode)
+- [Player Market](#player-market)
+- [Purchase Orders](#purchase-orders)
 - [Server Bank](#server-bank)
-- [Direct Player Trades](#direct-player-trades)
-- [Money Transfers and Team Balance](#money-transfers-and-team-balance)
-- [Command Reference](#command-reference)
-- [Configuration Guide](#configuration-guide)
-- [Data Files and Logs](#data-files-and-logs)
+- [Direct Player Trading](#direct-player-trading)
+- [Money, Teams, and History](#money-teams-and-history)
+- [Commands](#commands)
+- [Configuration](#configuration)
+- [Data, Logs, and Backups](#data-logs-and-backups)
 - [Permissions](#permissions)
-- [Known Limitations and FAQ](#known-limitations-and-faq)
+- [FAQ](#faq)
 
-## Version Scope
-This wiki is written for **EasyTrading version `06`**, based on the actual plugin code in build **`06.26.01`**.
+## Overview
 
-If older wiki pages, screenshots, or text guides say something different, use this page for this version.
+EasyTrading provides an in-game economy and several ways for players to exchange items and money:
 
-## What EasyTrading Includes
-EasyTrading in this build provides:
+- A GUI-based player market for item listings.
+- Purchase orders for any item type.
+- A server bank with dynamic prices, stock, taxes, and daily limits.
+- Direct player-to-player item and money trades.
+- Money transfers, team balances, transaction history, and a balance HUD.
+- Optional Vault economy support.
 
-- A server-side player balance.
-- A player market for selling items to other players.
-- A separate **Purchasing** market mode with purchase orders.
-- A server bank with dynamic prices and daily limits.
-- Direct money transfers between players.
-- A GUI-based direct trade system between two players.
-- Transaction history.
-- Vault economy integration if Vault is installed.
+The balance HUD is shown as a yellow boss bar and refreshes automatically. Players can hide it with `/market hide` and show it again with `/market show`.
 
-The player balance is shown in a yellow `BossBar` at the top of the screen and updates about every 3 seconds.
+## Installation
 
-## Important Notes About This Build
-These details are important because older documentation may be wrong:
+1. Install Java 21 and a compatible Minecraft `1.21.x` server.
+2. Place the EasyTrading JAR in the server `plugins/` directory.
+3. Optionally install Vault if other plugins need to use the EasyTrading balance through Vault.
+4. Start the server once to generate the plugin folder and default files.
+5. Stop the server before manually editing JSON data or configuration files.
+6. Configure the market and bank, then start the server again.
 
-- The bank does **not** use fixed prices. Prices are dynamic.
-- The market has **two modes**: `Selling` and `Purchasing`.
-- Purchase orders reserve money immediately.
-- Purchase orders can be created **only for blocks** in this build.
-- `/market cancelall` removes only sale listings, not purchase orders.
-- There is **no full built-in bank rates table inside `/market`** in this build.
-- `/market team` counts only **online** members of the scoreboard team.
-- `/market add`, `/market take`, and `/checkbalance` work only for online players.
-- `/market take` can push balances below zero.
-- `easytrading.use` exists in `plugin.yml`, but the code does not enforce it.
-- In the Folia build, direct player-to-player trading is disabled.
-
-## Quick Start for Server Admins
-Use this setup flow on a new server:
-
-1. Stop the server.
-2. Put the EasyTrading jar into `plugins/`.
-3. Install `Vault` too if you want compatibility with other economy plugins.
-4. Start the server once.
-5. Let the plugin generate its files in `plugins/EasyTrading/`.
-6. Stop the server again.
-7. Edit `market-config.json` and `bank-config.json`.
-8. Start the server.
-9. Test `/market`, `/market limits`, and `/market balance`.
-10. As admin, test `/market bankreload` and `/checkbalance <player>`.
+Paper is the primary platform. The universal build also supports Folia, but direct player trading is unavailable on Folia.
 
 ## Player Guide
-For a normal player, EasyTrading has four main systems:
 
-- Sell items to other players on the market.
-- Create purchase orders for blocks in Purchasing mode.
-- Buy from or sell to the server bank.
-- Send money or trade directly with another player.
+Useful commands for new players:
 
-Useful beginner commands:
+```text
+/market
+/market balance
+/market sell <price>
+/market purchase
+/market sellto <amount>
+/market buyfrom <resource> <amount>
+/market limits
+/market send <player> <amount>
+/market history
+```
 
-- `/market`
-- `/market balance`
-- `/market sell <price>`
-- `/market sellto <amount>`
-- `/market buyfrom <resource> <amount>`
-- `/market limits`
-- `/market send <player> <amount>`
-- `/market history`
+## Player Market
 
-## Market: Selling Mode
 Open the market with:
 
 ```text
 /market
 ```
 
-By default, this opens **Selling** mode.
+The market GUI has two modes:
 
-### Navigation Row
-The bottom row of the GUI contains:
+- **Selling** — player item listings.
+- **Purchasing** — player purchase orders.
 
-- Previous page
-- Sort mode
-- Show only your own offers
-- Clear filters
-- Page info
-- Item filter
-- Seller filter
-- Switch between `Selling` and `Purchasing`
-- Next page
+Use the navigation row to change pages and sorting, show only your own offers, clear filters, search by item, filter by seller or buyer, and switch modes. The page information item also shows the current server-bank buy and sell prices.
 
-### Selling an Item
-Use:
+### Listing an Item
+
+Hold the item in your main hand and run:
 
 ```text
 /market sell <price>
 ```
 
-Rules:
+The price must be within the configured market price range. Confirm the listing in the confirmation GUI.
 
-- Hold the item in your main hand.
-- The price must be between `min_price` and `max_price`.
-- Bank resources cannot be listed with `/market sell`.
-- You cannot create another sell confirmation if one is already pending.
+Important rules:
+
+- Resources accepted by the server bank must be sold with `/market sellto`, not listed on the player market.
+- A listing fee may apply. The fee is charged only after a successful listing is created.
 - If the item in your hand changes before confirmation, the listing is cancelled.
+- Items marked as handled in Creative mode cannot be listed when `market.block-creative-items` is enabled.
 
-### Buying a Listing
-Click any listing in the GUI.
+### Buying and Managing Listings
 
-The plugin checks:
+Click another player's listing to open a purchase confirmation. The plugin checks your balance and available inventory space before completing the purchase.
 
-- Your balance
-- Your inventory space
-
-If you click your own listing, the listing is removed and the item is returned to you.
-
-### Relisting
-Use:
+Clicking your own listing removes it from sale and returns the item.
 
 ```text
-/market relist <id> [newPrice]
-```
-
-This refreshes your listing and can also change the price.
-
-### Removing All Your Sale Listings
-Use:
-
-```text
+/market my
+/market relist <listingId> [newPrice]
 /market cancelall
 ```
 
-This returns your listed items to your inventory. If there is not enough space, overflow is dropped at your feet.
+`/market cancelall` removes your sale listings only. It does not cancel purchase orders. Returned items are delivered to your inventory; any remainder is queued for delivery if necessary.
 
-### Listing Fee Logic
-Listing fee depends on `market-config.json`.
+### Listing Fees and Promotion
 
-Important behavior:
+Market fees are controlled by `market-config.json`.
 
-- If your active sale listing count is below `free_listing_slots`, fee is `0`.
-- After that, base fee starts applying.
-- After `soft_listing_cap`, progressive fee increases further.
-- Final fee is clamped between `fee_min` and `fee_max`.
+- Listings within `free_listing_slots` have no normal listing fee.
+- `base_fee_percent` applies after the free slots are used.
+- `progressive_fee_percent` increases the fee after `soft_listing_cap`.
+- The final fee is constrained by `fee_min` and `fee_max`.
+- The total number of sale listings and purchase orders is limited by `hard_listing_cap`.
 
-Important detail:
+When enabled by the confirmation screen, a listing may be promoted for an additional configured fee. The number of promoted listings per seller is limited by `promoted_listing_limit`.
 
-- Fee calculation counts only normal sale listings.
-- `hard_listing_cap` counts both sale listings and purchase orders together.
+## Purchase Orders
 
-## Market: Purchasing Mode
-Open purchase order setup with:
-
-```text
-/market pur
-```
-
-or
+Create a purchase order with:
 
 ```text
 /market purchase
 ```
 
-This is a different market mode where players create **purchase orders**.
+or:
 
-### How It Works
-The buyer:
+```text
+/market pur
+```
 
-1. Chooses a block.
-2. Chooses an amount.
-3. Enters one **total price** for the whole order.
-4. Confirms the order.
+Purchase orders use a chat-first flow and can be created for **any item type**. After running the command, enter an item name or Minecraft ID in chat (for example, `diamond_sword`). The results screen includes matching items and tolerates ordinary spelling mistakes. Select an item, enter the quantity in chat, then enter the **total price for the entire order**—not a price per item.
 
-The money is reserved immediately.
+When an order is confirmed, its total price is reserved from the buyer's balance. Another player can open the Purchasing market mode and fulfill the complete order.
 
-### Important Rules
-- Purchase orders are for **blocks only**.
-- The entered price is the **total order price**, not a per-item price.
-- Partial fulfillment is **not supported**.
-- The order is either filled fully or not filled at all.
-- Clicking your own purchase order cancels it and refunds the full reserved amount.
+Important rules:
 
-### Fulfilling a Purchase Order
-Another player can open the market, switch to `Purchasing`, and click the order.
+- Orders are fulfilled in full; partial fulfillment is not supported.
+- The seller must have the complete requested amount of matching items.
+- Quantities follow the item's vanilla stack size: up to 1 for non-stackable items, 16 for 16-stack items, and 64 for regular items.
+- Cancelling your own order returns the reserved money.
+- If the buyer is offline or lacks inventory space when an order is completed, delivery is queued safely for later.
 
-The plugin checks whether the seller has the **full required amount** of matching items.
-
-If confirmed:
-
-- The required items are removed from the seller’s inventory.
-- The seller receives the full reserved payment.
-- The buyer receives the ordered blocks.
-
-If the buyer is offline or has no inventory space:
-
-- Items are stored in `market-deliveries.json`
-- The plugin tries to deliver them later
+While choosing an item, amount, or price, type `back` to return to the previous step or `cancel` to stop. `/market purchase back` and `/market purchase cancel` provide the same controls.
 
 ## Server Bank
-Main commands:
 
-```text
-/market sellto <amount>
-/market buyfrom <resource> <amount>
-/market limits
-```
+The server bank buys and sells configured resources. Its prices are dynamic and are influenced by stock, target stock, tax, and configured limits.
 
-### Default Supported Bank Resources
-- `coal`
-- `redstone`
-- `lapis`
-- `copper`
-- `iron`
-- `gold`
-- `diamond`
-- `emerald`
-- `netherite`
+### Sell to the Bank
 
-### Selling to the Bank
-Use:
+Hold a supported resource in your main hand:
 
 ```text
 /market sellto <amount>
 ```
 
-Rules:
+The accepted amount may be reduced by the stack size in your hand or your remaining daily sell limit. Confirm the transaction in the GUI.
 
-- Hold the bank resource in your main hand.
-- The bank must support that item.
-- Daily sell limits apply.
-- Requested amount is automatically reduced if needed based on hand amount or remaining limit.
+Items marked as handled in Creative mode are rejected when `market.block-creative-items` is enabled.
 
-### Buying from the Bank
-Use:
+### Buy from the Bank
 
 ```text
 /market buyfrom <resource> <amount>
 ```
 
-Rules:
+The bank checks its stock, your daily buy limit, your balance, and free inventory space. The final amount may be lower than requested if one of those limits applies.
 
-- The resource name must match one of the supported aliases.
-- Daily buy limits apply.
-- The plugin checks your balance.
-- The plugin checks your inventory space.
-- Requested amount may be reduced automatically based on limits, balance, or space.
+Use `/market limits` to see your remaining daily buy and sell limits.
 
-### Dynamic Pricing
-Bank prices are dynamic and depend on `stock` versus `target`.
+### Default Resources
 
-Behavior:
+The default bank configuration contains:
 
-- Selling to the bank increases stock.
-- Buying from the bank decreases stock.
-- Once per day, stock partially recovers toward target.
-- Price movement is limited by `max_step_percent`.
+- Coal
+- Redstone
+- Lapis Lazuli
+- Copper Ingots
+- Iron Ingots
+- Gold Ingots
+- Diamonds
+- Emeralds
+- Netherite Ingots
 
-Tax formulas:
+### Dynamic Prices
 
-- Sell price = `floor(price * (1 - tax/100))`
-- Buy price = `ceil(price * (1 + tax/100))`
+Selling increases a resource's stock; buying reduces it. The bank periodically moves stock toward its target level, and prices adjust within the configured minimum, maximum, and step limits.
 
-### Important Admin Note
-This build is designed around the built-in 9 bank resources.
+The displayed bank buy price includes tax. The sell price is the amount paid to the player after tax.
 
-Extending the resource list manually in `bank-config.json` is not a safe fully supported admin workflow for version `06`.
-
-## Direct Player Trades
-Commands:
+## Direct Player Trading
 
 ```text
 /market trade <player>
@@ -292,113 +198,131 @@ Commands:
 /market trade decline
 ```
 
-### Rules
-- Both players must be online.
-- Trade requests expire after 60 seconds.
-- If both players send requests to each other, trade opens automatically.
-- Each player has 16 item offer slots.
-- Money offer buttons work in steps of `10`.
-- If both players confirm, a 3-second countdown starts.
-- Any item or money change resets confirmation.
-- Closing the trade GUI cancels the trade.
-- Death, disconnect, and world change also cancel the trade.
-- In the Folia build, direct trading is disabled.
+Direct trades use a shared GUI with separate item areas for both players and optional money offers.
 
-## Money Transfers and Team Balance
+- Trade requests expire after 60 seconds.
+- Each player has 16 item offer slots.
+- Money offer buttons change the offered amount in steps of 10.
+- Both players must confirm, followed by a three-second countdown.
+- Any item or money change resets both confirmations.
+- Closing the window, dying, disconnecting, or changing worlds cancels the trade and returns the offered items.
+
+For additional protection, `trade.block-creative-and-spectator` can prevent Creative and Spectator players from starting or completing a direct trade.
+
+## Money, Teams, and History
+
 ### Send Money
-Use:
 
 ```text
 /market send <player> <amount>
 ```
 
-Rules:
-
-- The target must be online.
-- Exact player name matching is used.
-- You cannot send money to yourself.
-- You must have enough balance.
-
-Transfers are logged to:
-
-```text
-plugins/EasyTrading/logs/easytrading-transfers.log
-```
+The recipient must be online. You cannot transfer money to yourself, and you must have enough balance.
 
 ### Team Balance
-Use:
 
 ```text
 /market team
-/market team <name>
 ```
 
-Important behavior:
+Displays the combined balance of online members of your current scoreboard team.
 
-- `/market team` shows your current scoreboard team balance.
-- `/market team <name>` requires admin permission.
-- Only online members are counted.
+Administrators can inspect a named team:
 
-## Command Reference
+```text
+/market team <team>
+```
+
+### History
+
+```text
+/market history
+```
+
+Shows your recent transactions, including market purchases and sales, bank activity, transfers, fees, and trades.
+
+## Commands
+
 ### Player Commands
-- `/market`
-- `/market help`
-- `/market my`
-- `/market seller <player>`
-- `/market search <query>`
-- `/market sell <price>`
-- `/market pur`
-- `/market purchase`
-- `/market relist <id> [price]`
-- `/market cancelall`
-- `/market sellto <amount>`
-- `/market buyfrom <resource> <amount>`
-- `/market send <player> <amount>`
-- `/market trade <player>`
-- `/market trade accept`
-- `/market trade decline`
-- `/market team`
-- `/market history`
-- `/market limits`
-- `/market balance`
-- `/market hide`
-- `/market show`
 
-### Admin Commands
-- `/market bankreload`
-- `/market clearlimits`
-- `/market change <0-100>`
-- `/market add <player> <amount>`
-- `/market take <player> <amount>`
-- `/market team <team>`
-- `/checkbalance <player>`
+| Command | Description |
+| --- | --- |
+| `/market` | Open the player market. |
+| `/market help` | Show in-game command help. |
+| `/market my` | Show your own sale listings. |
+| `/market seller <player>` | Filter sale listings by seller. |
+| `/market search <item>` | Filter listings by item name. |
+| `/market sell <price>` | List the item in your main hand. |
+| `/market purchase` or `/market pur` | Open the purchase-order setup. |
+| `/market relist <listingId> [newPrice]` | Refresh one of your sale listings. |
+| `/market cancelall` | Remove all of your sale listings. |
+| `/market sellto <amount>` | Sell the held bank resource to the server bank. |
+| `/market buyfrom <resource> <amount>` | Buy a resource from the server bank. |
+| `/market limits` | Show your remaining bank limits. |
+| `/market send <player> <amount>` | Transfer money to an online player. |
+| `/market trade <player>` | Send a direct trade request. |
+| `/market trade accept` | Accept a pending direct trade request. |
+| `/market trade decline` | Decline a pending direct trade request. |
+| `/market team` | Show your online team's combined balance. |
+| `/market history` | Show recent transactions. |
+| `/market balance` | Show your balance. |
+| `/market hide` / `/market show` | Hide or show the balance HUD. |
 
-## Configuration Guide
+### Administrator Commands
+
+These commands require `easytrading.admin`.
+
+| Command | Description |
+| --- | --- |
+| `/checkbalance <player>` | Check an online player's balance. |
+| `/market bankreload` | Reload the bank configuration. |
+| `/market clearlimits` | Reset bank limits for the current day. |
+| `/market change <0-100>` | Set the bank tax percentage. |
+| `/market ads <limit>` | Set the promoted-listing limit. |
+| `/market add <player> <amount>` | Add money to an online player. |
+| `/market take <player> <amount>` | Remove money from an online player. |
+| `/market team <team>` | Show an online scoreboard team's total balance. |
+
+## Configuration
+
+EasyTrading creates its files in `plugins/EasyTrading/`.
+
+### `config.yml`
+
+```yml
+trade:
+  block-creative-and-spectator: true
+
+market:
+  block-creative-items: true
+```
+
+- `trade.block-creative-and-spectator` prevents Creative and Spectator players from using direct player trades.
+- `market.block-creative-items` marks items handled in Creative and blocks them from `/market sell` and `/market sellto`.
+
+Creative-origin tracking starts after the updated plugin is installed. Items created before the update cannot be reliably identified retroactively.
+
 ### `market-config.json`
-This file controls the player market.
 
-Main keys:
+Controls player-market limits, prices, normal listing fees, and promotion settings.
 
-- `free_listing_slots`
-- `soft_listing_cap`
-- `hard_listing_cap`
-- `base_fee_percent`
-- `progressive_fee_percent`
-- `fee_min`
-- `fee_max`
-- `min_price`
-- `max_price`
-
-Practical meaning:
-
-- Increase `free_listing_slots` for a friendlier early market.
-- Increase `progressive_fee_percent` to punish listing spam.
-- Lower `hard_listing_cap` to keep the market smaller and cleaner.
+| Key | Purpose |
+| --- | --- |
+| `free_listing_slots` | Number of sale listings without a normal listing fee. |
+| `soft_listing_cap` | Listing count at which progressive fees begin. |
+| `hard_listing_cap` | Maximum combined number of sale listings and purchase orders per player. |
+| `base_fee_percent` | Base listing fee percentage. |
+| `progressive_fee_percent` | Additional progressive fee percentage. |
+| `fee_min` / `fee_max` | Lower and upper fee limits. |
+| `min_price` / `max_price` | Allowed total price range. |
+| `promotion_fee_percent` | Fee percentage for promoted listings. |
+| `promoted_listing_limit` | Maximum promoted listings per seller. |
 
 ### `bank-config.json`
-This file controls the bank and also stores the bank’s live economic state.
 
-Global keys:
+Controls bank resources and dynamic pricing.
+
+Global keys include:
 
 - `tax_percent`
 - `price_elasticity`
@@ -407,558 +331,62 @@ Global keys:
 - `max_step_percent`
 - `daily_stock_recovery_percent`
 - `buy_limit_multiplier`
-- `last_rebalance_date`
 
-Per-resource keys:
+Each resource has its own `limit`, `base`, `target`, `min`, `max`, `stock`, and `price` values.
 
-- `limit`
-- `base`
-- `target`
-- `min`
-- `max`
-- `stock`
-- `price`
+Edit live state values such as `stock`, `price`, and `last_rebalance_date` only while the server is stopped.
 
-Good admin rule:
+## Data, Logs, and Backups
 
-- It is safe to tune `limit`, `base`, `target`, `min`, `max`, and tax settings carefully.
-- Be more careful when editing `stock`, `price`, or `last_rebalance_date`, because those are part of live state, not just static config.
+Important files in `plugins/EasyTrading/`:
 
-## Data Files and Logs
-Main files:
+| File | Purpose |
+| --- | --- |
+| `economy.json` | Player balances. |
+| `market.json` | Sale listings and purchase orders. |
+| `market-config.json` | Player-market settings. |
+| `bank-config.json` | Bank settings and live resource state. |
+| `bank-state.json` | Daily bank buy and sell counters. |
+| `history.json` | Transaction history. |
+| `market-notify.json` | New-market-offer notification state. |
+| `market-deliveries.json` | Queued item deliveries. |
+| `logs/easytrading-bank.log` | Bank transaction log. |
+| `logs/easytrading-transfers.log` | Player money-transfer log. |
+| `logs/easytrading-trades.log` | Direct-trade audit log. |
 
-- `economy.json` = player balances
-- `market.json` = sale listings and purchase orders
-- `market-config.json` = market settings
-- `bank-config.json` = bank config and live bank state
-- `bank-state.json` = daily sell/buy counters
-- `history.json` = transaction history
-- `market-notify.json` = market version and seen status
-- `market-deliveries.json` = queued item deliveries
-- `logs/easytrading-bank.log` = detailed bank operation log
-- `logs/easytrading-transfers.log` = transfer log
+If `economy.json` or `market.json` is critically damaged, EasyTrading records the error and preserves a copy with a `.corrupted-<timestamp>` suffix before a later save can replace it.
 
-Best practice:
-
-- Only edit data files while the server is stopped.
-- Otherwise autosave may overwrite your manual changes.
+Always back up the `plugins/EasyTrading/` folder before upgrades or manual data changes.
 
 ## Permissions
-Declared in `plugin.yml`:
 
-- `easytrading.admin`
-- `easytrading.use`
+| Permission | Description | Default |
+| --- | --- | --- |
+| `easytrading.admin` | Allows administrator commands. | OP |
+| `easytrading.use` | Declared basic-use permission. | Everyone |
 
-Actually enforced in code:
+## FAQ
 
-- `easytrading.admin`
+### Why can’t I list a bank resource on the player market?
 
-So in build `06.26.01`:
+Configured bank resources must be sold through `/market sellto` so the bank can apply its stock, tax, and daily-limit rules.
 
-- Admin commands require `easytrading.admin`
-- Normal player commands are not blocked by `easytrading.use` inside the plugin code
+### Why was my Creative item rejected?
 
-## Known Limitations and FAQ
-### Why can’t players sell diamonds with `/market sell`?
-Because bank resources must be sold through the server bank with `/market sellto`.
+With `market.block-creative-items: true`, items handled in Creative are blocked from player-market listings and bank sales. This protects the server economy from Creative-generated resources.
 
-### Why did `/market cancelall` not remove everything?
-Because it removes only sale listings, not purchase orders.
+### Why was my requested bank amount reduced?
 
-### Why did money disappear immediately after creating a purchase order?
-Because purchase order money is reserved at creation time.
+The bank limits the transaction to the amount in your hand, your remaining daily limit, available stock, available balance, and available inventory space as applicable.
 
-### Why can’t another player fulfill only part of a purchase order?
-Because this build supports only full fulfillment.
+### Why did my purchase order reserve money immediately?
 
-### Where can players see all bank prices in one table?
-There is no full built-in bank price table GUI in this version.
+The money is reserved to guarantee that a seller will be paid when the order is fulfilled. Cancelling the order returns the reservation.
 
-### Why does `/market team` not include all team members?
-Because only online scoreboard team members are counted.
+### Why can’t I partially fulfill a purchase order?
 
-### Can `easytrading.use` be used to block player commands?
-Not directly in this version. The plugin code does not enforce it.
+Purchase orders require the full requested quantity in this version.
 
----
+### Why do I not see direct trading on Folia?
 
-# EasyTrading Вики
-**Действительно для версии `06` и проверено по сборке `06.26.01`**
-
-## Навигация
-- [Область версии](#область-версии)
-- [Что включает EasyTrading](#что-включает-easytrading)
-- [Важные замечания по этой сборке](#важные-замечания-по-этой-сборке)
-- [Быстрый старт для администратора](#быстрый-старт-для-администратора)
-- [Руководство для игрока](#руководство-для-игрока)
-- [Рынок: режим Selling](#рынок-режим-selling)
-- [Рынок: режим Purchasing](#рынок-режим-purchasing)
-- [Банк сервера](#банк-сервера)
-- [Прямой обмен между игроками](#прямой-обмен-между-игроками)
-- [Переводы денег и баланс команды](#переводы-денег-и-баланс-команды)
-- [Список команд](#список-команд)
-- [Руководство по конфигам](#руководство-по-конфигам)
-- [Файлы данных и логи](#файлы-данных-и-логи)
-- [Права доступа](#права-доступа)
-- [Известные ограничения и FAQ](#известные-ограничения-и-faq)
-
-## Область версии
-Эта вики написана для **EasyTrading версии `06`**, на основе реального кода плагина из сборки **`06.26.01`**.
-
-Если старые страницы вики, скриншоты или текстовые гайды говорят иное, для этой версии используйте именно эту страницу.
-
-## Что включает EasyTrading
-EasyTrading в этой сборке предоставляет:
-
-- Серверный баланс игрока.
-- Рынок продажи предметов между игроками.
-- Отдельный режим **Purchasing** с заявками на покупку.
-- Банк сервера с динамическими ценами и дневными лимитами.
-- Прямые денежные переводы между игроками.
-- GUI-систему прямого обмена между двумя игроками.
-- Историю транзакций.
-- Интеграцию экономики через Vault, если установлен Vault.
-
-Баланс игрока показывается в жёлтом `BossBar` в верхней части экрана и обновляется примерно каждые 3 секунды.
-
-## Важные замечания по этой сборке
-Эти детали важны, потому что старая документация может быть неверной:
-
-- Банк **не** использует фиксированные цены. Цены динамические.
-- У рынка **два режима**: `Selling` и `Purchasing`.
-- Заявки на покупку сразу резервируют деньги.
-- В этой сборке заявки на покупку можно создавать **только для блоков**.
-- `/market cancelall` удаляет только лоты на продажу, но не заявки на покупку.
-- В этой сборке **нет полной встроенной таблицы банковских курсов внутри `/market`**.
-- `/market team` считает только **онлайн**-участников scoreboard team.
-- `/market add`, `/market take` и `/checkbalance` работают только для онлайн-игроков.
-- `/market take` может увести баланс ниже нуля.
-- `easytrading.use` существует в `plugin.yml`, но код его не проверяет.
-- В Folia-сборке прямой обмен между игроками отключён.
-
-## Быстрый старт для администратора
-Используйте этот порядок настройки на новом сервере:
-
-1. Остановите сервер.
-2. Поместите jar EasyTrading в `plugins/`.
-3. Установите также `Vault`, если нужна совместимость с другими экономическими плагинами.
-4. Один раз запустите сервер.
-5. Дайте плагину создать файлы в `plugins/EasyTrading/`.
-6. Снова остановите сервер.
-7. Отредактируйте `market-config.json` и `bank-config.json`.
-8. Запустите сервер.
-9. Проверьте `/market`, `/market limits` и `/market balance`.
-10. Под админом проверьте `/market bankreload` и `/checkbalance <player>`.
-
-## Руководство для игрока
-Для обычного игрока в EasyTrading есть четыре основные системы:
-
-- Продажа предметов другим игрокам на рынке.
-- Создание заявок на покупку блоков в режиме Purchasing.
-- Покупка у банка сервера и продажа банку.
-- Переводы денег и прямой обмен с другими игроками.
-
-Полезные стартовые команды:
-
-- `/market`
-- `/market balance`
-- `/market sell <price>`
-- `/market sellto <amount>`
-- `/market buyfrom <resource> <amount>`
-- `/market limits`
-- `/market send <player> <amount>`
-- `/market history`
-
-## Рынок: режим Selling
-Откройте рынок командой:
-
-```text
-/market
-```
-
-По умолчанию открывается режим **Selling**.
-
-### Нижняя строка навигации
-В нижнем ряду GUI находятся:
-
-- Предыдущая страница
-- Режим сортировки
-- Показать только свои предложения
-- Очистить фильтры
-- Информация о странице
-- Фильтр по предмету
-- Фильтр по продавцу
-- Переключение между `Selling` и `Purchasing`
-- Следующая страница
-
-### Продажа предмета
-Используйте:
-
-```text
-/market sell <price>
-```
-
-Правила:
-
-- Держите предмет в основной руке.
-- Цена должна быть в диапазоне `min_price`–`max_price`.
-- Банковские ресурсы нельзя выставлять через `/market sell`.
-- Нельзя открыть новое подтверждение продажи, если уже есть незавершённое.
-- Если предмет в руке изменился до подтверждения, листинг отменяется.
-
-### Покупка лота
-Нажмите на любой лот в GUI.
-
-Плагин проверяет:
-
-- Ваш баланс
-- Место в инвентаре
-
-Если вы нажимаете на свой собственный лот, он снимается с продажи и предмет возвращается вам.
-
-### Обновление лота
-Используйте:
-
-```text
-/market relist <id> [newPrice]
-```
-
-Это обновляет ваш лот и при необходимости меняет цену.
-
-### Снятие всех лотов на продажу
-Используйте:
-
-```text
-/market cancelall
-```
-
-Эта команда возвращает выставленные предметы в инвентарь. Если места не хватает, остаток дропается у ваших ног.
-
-### Логика комиссии за листинг
-Комиссия зависит от `market-config.json`.
-
-Важное поведение:
-
-- Если количество ваших активных лотов на продажу меньше `free_listing_slots`, комиссия равна `0`.
-- После этого начинает действовать базовая комиссия.
-- После `soft_listing_cap` прогрессивная комиссия растёт дальше.
-- Итоговая комиссия ограничивается `fee_min` и `fee_max`.
-
-Важная деталь:
-
-- Расчёт комиссии учитывает только обычные лоты на продажу.
-- `hard_listing_cap` считает вместе и лоты на продажу, и заявки на покупку.
-
-## Рынок: режим Purchasing
-Откройте создание заявки на покупку командой:
-
-```text
-/market pur
-```
-
-или
-
-```text
-/market purchase
-```
-
-Это отдельный режим рынка, в котором игроки создают **заявки на покупку**.
-
-### Как это работает
-Покупатель:
-
-1. Выбирает блок.
-2. Выбирает количество.
-3. Вводит одну **общую цену** за весь заказ.
-4. Подтверждает заказ.
-
-Деньги резервируются сразу.
-
-### Важные правила
-- Заявки на покупку создаются **только для блоков**.
-- Вводимая цена является **общей ценой заказа**, а не ценой за 1 предмет.
-- Частичное исполнение **не поддерживается**.
-- Заказ либо исполняется полностью, либо не исполняется совсем.
-- Нажатие на собственную заявку отменяет её и возвращает всю зарезервированную сумму.
-
-### Исполнение заявки на покупку
-Другой игрок может открыть рынок, переключиться в `Purchasing` и нажать на заказ.
-
-Плагин проверяет, есть ли у продавца **весь требуемый объём** подходящих предметов.
-
-После подтверждения:
-
-- Нужные предметы удаляются из инвентаря продавца.
-- Продавец получает всю зарезервированную оплату.
-- Покупатель получает заказанные блоки.
-
-Если покупатель офлайн или у него нет места в инвентаре:
-
-- Предметы сохраняются в `market-deliveries.json`
-- Плагин попытается выдать их позже
-
-## Банк сервера
-Основные команды:
-
-```text
-/market sellto <amount>
-/market buyfrom <resource> <amount>
-/market limits
-```
-
-### Банковские ресурсы по умолчанию
-- `coal`
-- `redstone`
-- `lapis`
-- `copper`
-- `iron`
-- `gold`
-- `diamond`
-- `emerald`
-- `netherite`
-
-### Продажа банку
-Используйте:
-
-```text
-/market sellto <amount>
-```
-
-Правила:
-
-- Держите банковский ресурс в основной руке.
-- Банк должен поддерживать этот предмет.
-- Применяются дневные лимиты продажи.
-- Запрошенное количество при необходимости автоматически уменьшается по количеству в руке или по остатку лимита.
-
-### Покупка у банка
-Используйте:
-
-```text
-/market buyfrom <resource> <amount>
-```
-
-Правила:
-
-- Имя ресурса должно совпадать с одним из поддерживаемых алиасов.
-- Применяются дневные лимиты покупки.
-- Плагин проверяет ваш баланс.
-- Плагин проверяет свободное место в инвентаре.
-- Запрошенное количество может автоматически уменьшаться из-за лимитов, баланса или места.
-
-### Динамические цены
-Цены банка динамические и зависят от `stock` относительно `target`.
-
-Поведение:
-
-- Продажа банку увеличивает stock.
-- Покупка у банка уменьшает stock.
-- Раз в день stock частично восстанавливается к target.
-- Изменение цены ограничивается `max_step_percent`.
-
-Формулы налога:
-
-- Цена продажи банку = `floor(price * (1 - tax/100))`
-- Цена покупки у банка = `ceil(price * (1 + tax/100))`
-
-### Важное замечание для администратора
-Эта сборка рассчитана на встроенные 9 банковских ресурсов.
-
-Ручное расширение списка ресурсов в `bank-config.json` не является безопасным полностью поддерживаемым способом настройки для версии `06`.
-
-## Прямой обмен между игроками
-Команды:
-
-```text
-/market trade <player>
-/market trade accept
-/market trade decline
-```
-
-### Правила
-- Оба игрока должны быть онлайн.
-- Запросы на обмен истекают через 60 секунд.
-- Если оба игрока отправили запрос друг другу, обмен открывается автоматически.
-- У каждого игрока есть 16 слотов для предложения предметов.
-- Кнопки денежного предложения работают шагом `10`.
-- Если оба игрока подтверждают, начинается 3-секундный отсчёт.
-- Любое изменение предметов или денег сбрасывает подтверждение.
-- Закрытие GUI обмена отменяет обмен.
-- Смерть, выход с сервера и смена мира тоже отменяют обмен.
-- В Folia-сборке прямой обмен отключён.
-
-## Переводы денег и баланс команды
-### Отправка денег
-Используйте:
-
-```text
-/market send <player> <amount>
-```
-
-Правила:
-
-- Получатель должен быть онлайн.
-- Используется точное совпадение имени игрока.
-- Нельзя отправить деньги самому себе.
-- У вас должно быть достаточно средств.
-
-Переводы записываются в лог:
-
-```text
-plugins/EasyTrading/logs/easytrading-transfers.log
-```
-
-### Баланс команды
-Используйте:
-
-```text
-/market team
-/market team <name>
-```
-
-Важное поведение:
-
-- `/market team` показывает баланс вашей текущей scoreboard team.
-- `/market team <name>` требует админские права.
-- Считаются только онлайн-участники.
-
-## Список команд
-### Команды игроков
-- `/market`
-- `/market help`
-- `/market my`
-- `/market seller <player>`
-- `/market search <query>`
-- `/market sell <price>`
-- `/market pur`
-- `/market purchase`
-- `/market relist <id> [price]`
-- `/market cancelall`
-- `/market sellto <amount>`
-- `/market buyfrom <resource> <amount>`
-- `/market send <player> <amount>`
-- `/market trade <player>`
-- `/market trade accept`
-- `/market trade decline`
-- `/market team`
-- `/market history`
-- `/market limits`
-- `/market balance`
-- `/market hide`
-- `/market show`
-
-### Команды администратора
-- `/market bankreload`
-- `/market clearlimits`
-- `/market change <0-100>`
-- `/market add <player> <amount>`
-- `/market take <player> <amount>`
-- `/market team <team>`
-- `/checkbalance <player>`
-
-## Руководство по конфигам
-### `market-config.json`
-Этот файл управляет рынком игроков.
-
-Основные ключи:
-
-- `free_listing_slots`
-- `soft_listing_cap`
-- `hard_listing_cap`
-- `base_fee_percent`
-- `progressive_fee_percent`
-- `fee_min`
-- `fee_max`
-- `min_price`
-- `max_price`
-
-Практический смысл:
-
-- Увеличьте `free_listing_slots`, чтобы сделать стартовый рынок дружелюбнее.
-- Увеличьте `progressive_fee_percent`, чтобы сильнее наказывать спам лотами.
-- Уменьшите `hard_listing_cap`, чтобы рынок был компактнее и чище.
-
-### `bank-config.json`
-Этот файл управляет банком и одновременно хранит текущее живое состояние банковской экономики.
-
-Глобальные ключи:
-
-- `tax_percent`
-- `price_elasticity`
-- `min_factor`
-- `max_factor`
-- `max_step_percent`
-- `daily_stock_recovery_percent`
-- `buy_limit_multiplier`
-- `last_rebalance_date`
-
-Ключи ресурсов:
-
-- `limit`
-- `base`
-- `target`
-- `min`
-- `max`
-- `stock`
-- `price`
-
-Хорошее правило для администратора:
-
-- Можно аккуратно настраивать `limit`, `base`, `target`, `min`, `max` и налоговые параметры.
-- Нужно быть осторожнее при редактировании `stock`, `price` и `last_rebalance_date`, потому что это уже часть живого состояния, а не только статический конфиг.
-
-## Файлы данных и логи
-Основные файлы:
-
-- `economy.json` = балансы игроков
-- `market.json` = лоты на продажу и заявки на покупку
-- `market-config.json` = настройки рынка
-- `bank-config.json` = конфиг банка и текущее состояние банка
-- `bank-state.json` = дневные счётчики продажи и покупки
-- `history.json` = история транзакций
-- `market-notify.json` = версия рынка и статус просмотра
-- `market-deliveries.json` = очередь выдачи предметов
-- `logs/easytrading-bank.log` = подробный лог банковских операций
-- `logs/easytrading-transfers.log` = лог переводов
-
-Лучшая практика:
-
-- Редактируйте файлы данных только при остановленном сервере.
-- Иначе автосохранение может перезаписать ваши ручные изменения.
-
-## Права доступа
-В `plugin.yml` объявлены:
-
-- `easytrading.admin`
-- `easytrading.use`
-
-Реально проверяется в коде:
-
-- `easytrading.admin`
-
-Значит, в сборке `06.26.01`:
-
-- Админские команды требуют `easytrading.admin`
-- Обычные команды игроков внутри кода плагина не блокируются через `easytrading.use`
-
-## Известные ограничения и FAQ
-### Почему игроки не могут продавать алмазы через `/market sell`?
-Потому что банковские ресурсы должны продаваться через серверный банк с помощью `/market sellto`.
-
-### Почему `/market cancelall` не удалил всё?
-Потому что эта команда удаляет только лоты на продажу, но не заявки на покупку.
-
-### Почему деньги сразу исчезли после создания заявки на покупку?
-Потому что деньги заявки резервируются в момент её создания.
-
-### Почему другой игрок не может исполнить только часть заявки?
-Потому что эта сборка поддерживает только полное исполнение.
-
-### Где игроки могут увидеть все банковские цены одной таблицей?
-В этой версии нет полной встроенной GUI-таблицы банковских цен.
-
-### Почему `/market team` не включает всех участников команды?
-Потому что считаются только онлайн-участники scoreboard team.
-
-### Можно ли использовать `easytrading.use`, чтобы запретить команды игрокам?
-Не напрямую в этой версии. Код плагина это право не проверяет.
+Direct player-to-player trading is disabled in the Folia build.
